@@ -1,0 +1,269 @@
+{
+  "displayName": "Garage S3 Overview",
+  "gridLayout": {
+    "columns": "2",
+    "widgets": [
+      {
+        "title": "Total S3 Request Rate (Requests Per Second)",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "sum(rate(api_s3_request_counter[1m]))",
+                "unitOverride": "1"
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Total Requests"
+            }
+          ],
+          "timeshiftDuration": "0s",
+          "yAxis": {
+            "label": "Requests/sec",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "S3 Throughput (Bandwidth In/Out)",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "sum(rate(block_bytes_written[1m]))",
+                "unitOverride": "By/s"
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Write (In)"
+            },
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "sum(rate(block_bytes_read[1m]))",
+                "unitOverride": "By/s"
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Read (Out)"
+            }
+          ],
+          "timeshiftDuration": "0s",
+          "yAxis": {
+            "label": "Bytes/sec",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "S3 Operations by API Endpoint",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "sum(rate(api_s3_request_counter[1m])) by (api_endpoint)",
+                "unitOverride": "1"
+              },
+              "plotType": "STACKED_AREA",
+              "legendTemplate": "${metric.labels.api_endpoint}"
+            }
+          ],
+          "timeshiftDuration": "0s",
+          "yAxis": {
+            "label": "Ops/sec",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "S3 P99 Request Latency",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "histogram_quantile(0.99, sum(rate(api_s3_request_duration_bucket[5m])) by (le))",
+                "unitOverride": "ms"
+              },
+              "plotType": "LINE",
+              "legendTemplate": "P99 Latency"
+            }
+          ],
+          "timeshiftDuration": "0s",
+          "yAxis": {
+            "label": "Duration (s)",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Garage S3 Cluster Health Status",
+        "scorecard": {
+          "timeSeriesQuery": {
+            "prometheusQuery": "cluster_healthy",
+            "unitOverride": "1"
+          },
+          "gaugeView": {
+            "lowerBound": 0,
+            "upperBound": 1
+          }
+        }
+      },
+      {
+        "title": "S3 Error Rate by HTTP Status Code",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "sum(rate(api_s3_error_counter[1m])) by (status_code)",
+                "unitOverride": "1"
+              },
+              "plotType": "LINE",
+              "legendTemplate": "HTTP ${metric.labels.status_code}"
+            }
+          ],
+          "timeshiftDuration": "0s",
+          "yAxis": {
+            "label": "Errors/sec",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "S3 Block Sync/Replication Errors",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "sum(rate(block_resync_errored_blocks[1m]))",
+                "unitOverride": "1"
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Errored Blocks"
+            }
+          ],
+          "timeshiftDuration": "0s",
+          "yAxis": {
+            "label": "Errors/sec",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Garage S3 Connected Storage Nodes",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "cluster_connected_nodes",
+                "unitOverride": "1"
+              },
+              "plotType": "STACKED_AREA",
+              "legendTemplate": "Nodes"
+            }
+          ],
+          "timeshiftDuration": "0s",
+          "yAxis": {
+            "label": "Count",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Garage S3 Disk Usage per Node",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "label_replace(garage_local_disk_total - garage_local_disk_avail, \"display_instance\", \"$1\", \"instance\", \"(.*)\")",
+                "unitOverride": "By"
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Used: ${metric.labels.display_instance}"
+            }
+          ],
+          "timeshiftDuration": "0s",
+          "yAxis": {
+            "label": "Bytes",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Garage S3 Internal RAM Buffer (Congestion) per Node",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "label_replace(block_ram_buffer_free_kb * 1024, \"display_instance\", \"$1\", \"instance\", \"(.*)\")",
+                "unitOverride": "By"
+              },
+              "plotType": "LINE",
+              "legendTemplate": "Free Buffer: ${metric.labels.display_instance}"
+            }
+          ],
+          "timeshiftDuration": "0s",
+          "yAxis": {
+            "label": "Bytes",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Garage S3 CPU Usage by Pod",
+        "xyChart": {
+          "dataSets": [
+                        {
+              "timeSeriesQuery": {
+                "prometheusQuery": "label_replace(sum(rate(container_cpu_usage_seconds_total{container=\"garage\", namespace=\"garage\"}[1m])) by (pod), \"display_pod\", \"$1\", \"pod\", \"(.*)\")",
+                "unitOverride": "1"
+              },
+              "plotType": "LINE",
+              "legendTemplate": "${metric.labels.display_pod}"
+            }
+          ],
+          "timeshiftDuration": "0s",
+          "yAxis": {
+            "label": "Cores",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Garage S3 Memory Usage by Pod (Working Set)",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "label_replace(sum(container_memory_working_set_bytes{container=\"garage\", namespace=\"garage\"}) by (pod), \"display_pod\", \"$1\", \"pod\", \"(.*)\")",
+                "unitOverride": "By"
+              },
+              "plotType": "LINE",
+              "legendTemplate": "${metric.labels.display_pod}"
+            }
+          ],
+          "timeshiftDuration": "0s",
+          "yAxis": {
+            "label": "Bytes",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Garage S3 Storage Utilization Percentage per Node",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "prometheusQuery": "label_replace((1 - (garage_local_disk_avail / garage_local_disk_total)) * 100, \"display_instance\", \"$1\", \"instance\", \"(.*)\")",
+                "unitOverride": "1"
+              },
+              "plotType": "LINE",
+              "legendTemplate": "${metric.labels.display_instance}"
+            }
+          ],
+          "timeshiftDuration": "0s",
+          "yAxis": {
+            "label": "Percent",
+            "scale": "LINEAR"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+apiVersion: monitoring.googleapis.com/v1
+kind: PodMonitoring
+metadata:
+  name: garage-monitoring
+  namespace: garage # Ensure this matches your Garage namespace
+spec:
+  selector:
+    matchLabels:
+      app: garage # This label matches the `app: garage` label on your StatefulSet pods
+  endpoints:
+  - port: admin-api # This must match the container port name in 30-statefulset.yaml
+    path: /metrics # Default path for Prometheus metrics
+    interval: 5s # Scrape every 5 seconds for high-frequency data
